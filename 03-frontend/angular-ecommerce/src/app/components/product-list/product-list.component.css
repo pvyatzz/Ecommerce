@@ -1,0 +1,141 @@
+.sidebar-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  position: sticky;
+  top: 90px;
+}
+
+.sidebar-title {
+  font-weight: 700;
+  color: var(--primary-color);
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--accent-color);
+}
+
+.category-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.category-item {
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #555;
+  transition: all 0.2s;
+  margin-bottom: 2px;
+}
+
+.category-item:hover,
+.category-item.active {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.section-title {
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.product-card {
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  overflow: hidden;
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.13);
+}
+
+.card-img-link {
+  display: block;
+  overflow: hidden;
+}
+
+.product-img {
+  height: 200px;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover .product-img {
+  transform: scale(1.05);
+}
+
+.product-name a {
+  color: #2d2d2d;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.product-name a:hover {
+  color: var(--primary-color);
+}
+
+.product-price {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.btn-add-cart {
+  background: var(--primary-color);
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.8rem;
+  transition: background 0.2s;
+}
+
+.btn-add-cart:hover:not(:disabled) {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+.pagination-bar {
+  padding: 1rem 0 2rem;
+}
+
+.btn-page {
+  background: var(--primary-color);
+  color: #fff;
+  border: none;
+  border-radius: 30px;
+  padding: 0.55rem 1.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.btn-page:hover:not(:disabled) {
+  background: var(--accent-color);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.btn-page:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  color: #fff;
+}
+
+.page-indicator {
+  font-weight: 600;
+  color: var(--primary-color);
+  font-size: 0.95rem;
+  min-width: 120px;
+  text-align: center;
+}
+

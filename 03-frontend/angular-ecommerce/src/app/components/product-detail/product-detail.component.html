@@ -1,0 +1,63 @@
+<div class="container py-5">
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div *ngIf="!loading && product" class="row g-5">
+    <!-- Image -->
+    <div class="col-md-5">
+      <div class="detail-img-wrapper">
+        <img
+          [src]="product.imageUrl"
+          [alt]="product.name"
+          class="img-fluid detail-img"
+          onerror="this.src='https://placehold.co/500x400?text=No+Image'"
+        />
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="col-md-7">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a routerLink="/">Products</a></li>
+          <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+      </nav>
+
+      <h2 class="product-detail-name">{{ product.name }}</h2>
+      <p class="sku text-muted small">SKU: {{ product.sku }}</p>
+
+      <div class="price-tag mb-4">${{ product.unitPrice | number:'1.2-2' }}</div>
+
+      <p class="description">{{ product.description }}</p>
+
+      <div class="stock-badge mb-4">
+        <span *ngIf="product.unitsInStock > 0" class="badge bg-success">
+          <i class="fas fa-check-circle me-1"></i>In Stock ({{ product.unitsInStock }})
+        </span>
+        <span *ngIf="product.unitsInStock === 0" class="badge bg-danger">
+          <i class="fas fa-times-circle me-1"></i>Out of Stock
+        </span>
+      </div>
+
+      <!-- Quantity + Add -->
+      <div *ngIf="product.unitsInStock > 0" class="d-flex align-items-center gap-3 mb-4">
+        <div class="qty-control d-flex align-items-center">
+          <button class="btn btn-qty" (click)="decrement()">−</button>
+          <span class="qty-value">{{ quantity }}</span>
+          <button class="btn btn-qty" (click)="increment()">+</button>
+        </div>
+        <button class="btn btn-primary-custom flex-grow-1" (click)="addToCart()">
+          <i class="fas fa-shopping-cart me-2"></i>
+          <span *ngIf="!added">Add to Cart</span>
+          <span *ngIf="added"><i class="fas fa-check me-1"></i>Added!</span>
+        </button>
+      </div>
+
+      <a routerLink="/products" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Back to Products
+      </a>
+    </div>
+  </div>
+</div>

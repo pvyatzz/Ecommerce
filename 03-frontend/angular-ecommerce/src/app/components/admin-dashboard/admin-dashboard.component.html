@@ -1,0 +1,42 @@
+<div class="admin-shell">
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <i class="fas fa-shield-alt me-2"></i>
+      <span class="brand">Admin Panel</span>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar"><i class="fas fa-user-shield"></i></div>
+      <div class="user-info">
+        <div class="user-name">{{ authService.getUsername() }}</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="orders" routerLinkActive="active" class="nav-item">
+        <i class="fas fa-shopping-bag me-2"></i>Orders
+      </a>
+      <a routerLink="products" routerLinkActive="active" class="nav-item">
+        <i class="fas fa-box me-2"></i>Products
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a routerLink="/" class="nav-item">
+        <i class="fas fa-store me-2"></i>Back to Shop
+      </a>
+      <button class="btn-logout" (click)="logout()">
+        <i class="fas fa-sign-out-alt me-2"></i>Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

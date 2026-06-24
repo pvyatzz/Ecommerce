@@ -1,0 +1,35 @@
+.cart-link {
+  position: relative;
+  font-size: 1.3rem;
+  color: rgba(255,255,255,0.85) !important;
+}
+
+.cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  background: var(--accent-color);
+  color: #fff;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.username-text {
+  color: rgba(255,255,255,0.9) !important;
+  font-weight: 500;
+}
+
+.btn-admin {
+  background: rgba(233,69,96,0.85);
+  border: 1px solid #e94560;
+  color: #fff;
+  border-radius: 30px;
+  font-weight: 600;
+}
+.btn-admin:hover { background: #e94560; color: #fff; }

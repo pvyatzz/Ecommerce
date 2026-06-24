@@ -1,0 +1,92 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <i class="fas fa-user-plus fa-2x mb-3 brand-icon"></i>
+      <h3>Create Account</h3>
+      <p class="text-muted">Join us today — it's free!</p>
+    </div>
+
+    <div *ngIf="error" class="alert alert-danger alert-sm">
+      <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <!-- Username -->
+      <div class="form-floating mb-3">
+        <input
+          type="text"
+          id="reg-username"
+          class="form-control"
+          [class.is-invalid]="username.invalid && username.touched"
+          placeholder="Username"
+          formControlName="username"
+          autocomplete="username"
+        />
+        <label for="reg-username"><i class="fas fa-user me-2"></i>Username</label>
+        <div class="invalid-feedback">
+          <span *ngIf="username.errors?.['required']">Username is required.</span>
+          <span *ngIf="username.errors?.['minlength']">At least 3 characters.</span>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-floating mb-3">
+        <input
+          type="email"
+          id="reg-email"
+          class="form-control"
+          [class.is-invalid]="email.invalid && email.touched"
+          placeholder="Email"
+          formControlName="email"
+          autocomplete="email"
+        />
+        <label for="reg-email"><i class="fas fa-envelope me-2"></i>Email</label>
+        <div class="invalid-feedback">Enter a valid email address.</div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-floating mb-3 position-relative">
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          id="reg-password"
+          class="form-control"
+          [class.is-invalid]="password.invalid && password.touched"
+          placeholder="Password"
+          formControlName="password"
+          autocomplete="new-password"
+        />
+        <label for="reg-password"><i class="fas fa-lock me-2"></i>Password</label>
+        <button type="button" class="btn-eye" (click)="showPassword = !showPassword">
+          <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+        </button>
+        <div class="invalid-feedback">Password must be at least 6 characters.</div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="form-floating mb-4">
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          id="reg-confirm"
+          class="form-control"
+          [class.is-invalid]="(confirmPassword.invalid && confirmPassword.touched) || (form.errors?.['mismatch'] && confirmPassword.touched)"
+          placeholder="Confirm Password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+        />
+        <label for="reg-confirm"><i class="fas fa-lock me-2"></i>Confirm Password</label>
+        <div class="invalid-feedback">Passwords do not match.</div>
+      </div>
+
+      <button type="submit" class="btn btn-auth w-100" [disabled]="loading">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+        <i *ngIf="!loading" class="fas fa-user-plus me-2"></i>
+        {{ loading ? 'Creating account...' : 'Create Account' }}
+      </button>
+    </form>
+
+    <p class="text-center mt-4 mb-0">
+      Already have an account?
+      <a routerLink="/login" class="auth-link">Sign in</a>
+    </p>
+  </div>
+</div>

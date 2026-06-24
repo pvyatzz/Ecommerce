@@ -1,0 +1,111 @@
+<div class="page-header mb-4">
+  <h4 class="page-title"><i class="fas fa-shopping-bag me-2"></i>Orders</h4>
+  <span class="text-muted">{{ totalElements }} total orders</span>
+</div>
+
+<div *ngIf="shipErrorMsg" class="alert alert-danger alert-dismissible" role="alert">
+  {{ shipErrorMsg }}
+  <button type="button" class="btn-close" (click)="shipErrorMsg = null"></button>
+</div>
+
+<div *ngIf="loading" class="text-center py-5">
+  <div class="spinner-border text-primary"></div>
+  <p class="mt-2 text-muted">Loading orders...</p>
+</div>
+
+<div *ngIf="!loading && orders.length === 0" class="empty-state">
+  <i class="fas fa-inbox fa-3x mb-3"></i>
+  <p>No orders yet.</p>
+</div>
+
+<div *ngIf="!loading && orders.length > 0">
+  <div class="admin-table-card">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Tracking</th>
+          <th>Customer</th>
+          <th>Date</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let order of orders">
+          <tr class="order-row" (click)="toggleExpand(order.id)" [class.expanded]="expandedOrderId === order.id">
+            <td class="text-muted small">{{ order.id }}</td>
+            <td class="tracking">{{ order.orderTrackingNumber }}</td>
+            <td>
+              <div class="customer-name">{{ order.customerName }}</div>
+              <div class="customer-email text-muted small">{{ order.customerEmail }}</div>
+            </td>
+            <td class="small">{{ order.dateCreated | date:'MMM d, y' }}</td>
+            <td class="text-center">{{ order.totalQuantity }}</td>
+            <td class="fw-bold">${{ order.totalPrice | number:'1.2-2' }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="statusClass(order.status)">
+                {{ order.status || 'Processing' }}
+              </span>
+              <button *ngIf="!order.status || order.status === 'Processing'"
+                      class="btn-action btn-ship d-block mt-1"
+                      [disabled]="shippingOrderId === order.id"
+                      (click)="shipOrder($event, order)">
+                <i class="fas fa-shipping-fast me-1"></i>
+                {{ shippingOrderId === order.id ? 'Updating...' : 'Mark as Shipped' }}
+              </button>
+            </td>
+            <td class="text-center">
+              <i class="fas" [class.fa-chevron-down]="expandedOrderId !== order.id"
+                             [class.fa-chevron-up]="expandedOrderId === order.id"
+                 style="color:#aaa;"></i>
+            </td>
+          </tr>
+          <!-- Expanded items row -->
+          <tr *ngIf="expandedOrderId === order.id" class="items-row">
+            <td colspan="8">
+              <div class="items-container">
+                <table class="items-table">
+                  <thead>
+                    <tr>
+                      <th>Image</th>
+                      <th>Product ID</th>
+                      <th>Unit Price</th>
+                      <th>Qty</th>
+                      <th>Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of order.orderItems">
+                      <td>
+                        <img *ngIf="item.imageUrl" [src]="item.imageUrl" alt="product" class="item-img" />
+                        <span *ngIf="!item.imageUrl" class="text-muted small">No image</span>
+                      </td>
+                      <td>#{{ item.productId }}</td>
+                      <td>${{ item.unitPrice | number:'1.2-2' }}</td>
+                      <td>{{ item.quantity }}</td>
+                      <td>${{ (item.unitPrice * item.quantity) | number:'1.2-2' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-bar mt-3">
+    <button class="btn-page" (click)="prevPage()" [disabled]="currentPage === 0">
+      <i class="fas fa-arrow-left me-1"></i>Prev
+    </button>
+    <span class="page-indicator">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+    <button class="btn-page" (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">
+      Next <i class="fas fa-arrow-right ms-1"></i>
+    </button>
+  </div>
+</div>

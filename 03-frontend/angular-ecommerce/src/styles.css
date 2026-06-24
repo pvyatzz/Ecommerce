@@ -1,0 +1,105 @@
+/* ======================================================
+   CSS Variables
+====================================================== */
+:root {
+  --primary-color: #1a1a2e;
+  --secondary-color: #16213e;
+  --accent-color: #e94560;
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  --radius: 14px;
+  --transition: 0.25s ease;
+}
+
+/* ======================================================
+   Base
+====================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background-color: #f5f7fb;
+  color: #333;
+  margin: 0;
+}
+a { text-decoration: none; }
+
+/* ======================================================
+   Navbar
+====================================================== */
+.navbar {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.25);
+  padding: 0.75rem 0;
+  z-index: 1050;
+}
+.navbar-brand {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff !important;
+  letter-spacing: 0.5px;
+}
+.navbar-toggler { border-color: rgba(255,255,255,0.3); }
+.navbar-toggler-icon { filter: invert(1); }
+
+.search-form { width: 380px; }
+.search-input {
+  border-radius: 25px 0 0 25px !important;
+  border: none;
+  box-shadow: none !important;
+  padding-left: 1.25rem;
+}
+.btn-search {
+  border-radius: 0 25px 25px 0 !important;
+  background: var(--accent-color);
+  color: #fff;
+  border: none;
+  padding: 0 1rem;
+  transition: background var(--transition);
+}
+.btn-search:hover { background: #c7304a; color: #fff; }
+
+.btn-accent {
+  background: var(--accent-color);
+  color: #fff !important;
+  border: none;
+  border-radius: 20px;
+  padding: 0.35rem 0.9rem;
+  font-weight: 600;
+  transition: background var(--transition);
+}
+.btn-accent:hover { background: #c7304a; }
+.btn-outline-light { border-radius: 20px; font-weight: 600; }
+
+/* ======================================================
+   Footer
+====================================================== */
+.site-footer {
+  background: var(--primary-color);
+  color: rgba(255,255,255,0.7);
+  padding: 1.5rem 0;
+  margin-top: 3rem;
+  font-size: 0.9rem;
+}
+
+/* ======================================================
+   Forms
+====================================================== */
+.form-floating > .form-control:focus,
+.form-floating > .form-select:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(26,26,46,0.15);
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(26,26,46,0.12);
+}
+
+/* ======================================================
+   Pagination
+====================================================== */
+.page-item.active .page-link {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+.page-link { color: var(--primary-color); }
+.page-link:hover { color: var(--accent-color); }
