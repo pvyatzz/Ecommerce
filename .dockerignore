@@ -1,0 +1,26 @@
+# Keep the build context small and force clean builds inside the image.
+.git
+.gitignore
+.idea
+*.iml
+
+# Frontend build artifacts and dependencies -- reinstalled/rebuilt in stage 1.
+03-frontend/angular-ecommerce/node_modules
+03-frontend/angular-ecommerce/dist
+03-frontend/angular-ecommerce/.angular
+03-frontend/angular-ecommerce/coverage
+
+# Backend build artifacts -- rebuilt in stage 2.
+backend/target
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# Not needed at runtime.
+db-scripts
+README.md
+DEPLOYMENT.md
+Dockerfile
+.dockerignore
+.env
+.env.*
+!.env.example
+*.log

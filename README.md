@@ -12,6 +12,7 @@ A full-stack e-commerce web application built with an **Angular 14** single-page
 4. [Backend — Spring Boot 4](#4-backend--spring-boot-4)
 5. [Database Schema](#5-database-schema)
 6. [What to Improve](#6-what-to-improve)
+7. [Deployment](#7-deployment)
 
 ---
 
@@ -568,3 +569,44 @@ state
 - Add a **Restore** button in the `admin-products` Angular component (visible only for inactive products, which requires fetching all products including inactive ones — add a query param `?includeInactive=true`).
 
 **Files:** `backend/src/main/java/com/example/demo/controller/AdminController.java`, `03-frontend/angular-ecommerce/src/app/components/admin-products/`
+
+---
+
+## 7. Deployment
+
+The app is packaged as a **single Docker image**: the Angular production bundle is
+built and copied into the Spring Boot jar's `static/` folder, so the SPA and the
+REST API are served from one origin on one host. This is why
+`environment.prod.ts` uses a relative `/api` — there is no cross-origin call to
+configure in production.
+
+To deploy it free (Render for the app, Aiven for MySQL), follow the numbered
+checklist in **[DEPLOY-STEP-BY-STEP.md](DEPLOY-STEP-BY-STEP.md)** — it covers
+loading the `db-scripts` into a managed database, which script to skip, and how to
+troubleshoot a failed deploy. **[DEPLOYMENT.md](DEPLOYMENT.md)** is the companion
+reference explaining how the pieces fit together.
+
+### Configuration
+
+All deployment-specific values are read from environment variables, each with a
+local-development fallback, so no production credentials live in the repo. See
+[`.env.example`](.env.example) for the full list. The important ones:
+
+| Variable | Purpose |
+|---|---|
+| `SPRING_DATASOURCE_URL` | JDBC URL, e.g. `jdbc:mysql://host:port/full-stack-ecommerce?sslMode=REQUIRED` |
+| `SPRING_DATASOURCE_USERNAME` / `_PASSWORD` | Database credentials |
+| `JWT_SECRET` | Token signing key, 32+ characters (addresses issue 6.1 above) |
+| `PORT` | Injected by the host; the app binds to it |
+| `APP_CORS_ALLOWED_ORIGINS` | Comma-separated origins, only needed for split hosting |
+
+### Build and run the production image locally
+
+```bash
+cp .env.example .env      # fill in real values
+docker build -t ecommerce .
+docker run -p 8080:8080 --env-file .env ecommerce
+```
+
+Then open <http://localhost:8080>. The usual `ng serve` dev workflow on port 4200
+is unaffected.

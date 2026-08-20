@@ -1,0 +1,49 @@
+# Render Blueprint. Point Render at this repo ("New > Blueprint") and it creates
+# the service below from the Dockerfile. See DEPLOYMENT.md for the full walkthrough.
+#
+# Values marked "sync: false" are secrets: Render prompts for them at create time
+# and they are never stored in this repo.
+services:
+  - type: web
+    name: ecommerce
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeploy: true
+
+    # Hits the bundled index.html, which needs no database. A DB-backed path like
+    # /api/products would be a stronger signal but would also fail the whole
+    # deploy whenever the free database is briefly unreachable.
+    healthCheckPath: /
+
+    envVars:
+      # --- Aiven MySQL connection (see DEPLOYMENT.md step 2) ---
+      # Format: jdbc:mysql://HOST:PORT/full-stack-ecommerce?sslMode=REQUIRED
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+
+      # --- JWT signing key ---
+      # Must be 32+ characters. Generate a fresh one; do NOT reuse the
+      # development default, which is public in this repo's git history.
+      - key: JWT_SECRET
+        sync: false
+
+      # --- Production tuning ---
+      # SQL logging is noisy and slow; off in production.
+      - key: SPRING_JPA_SHOW_SQL
+        value: "false"
+      # Aiven's free plan allows few connections, and the free Render instance is
+      # single-user traffic anyway.
+      - key: DB_POOL_MAX_SIZE
+        value: "3"
+      # The SPA is served from this same service, so cross-origin calls are not
+      # part of the deployment. Set this to your frontend's URL only if you later
+      # split the frontend onto its own host.
+      - key: APP_CORS_ALLOWED_ORIGINS
+        value: "https://ecommerce.onrender.com"
