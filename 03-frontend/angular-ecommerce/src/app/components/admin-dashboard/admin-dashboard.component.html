@@ -1,42 +1,58 @@
 <div class="admin-shell">
 
-  <!-- Sidebar -->
-  <aside class="admin-sidebar">
+  <!-- Backdrop, mobile drawer only -->
+  <div class="admin-backdrop d-lg-none" [class.show]="drawerOpen" (click)="closeDrawer()"></div>
+
+  <!-- ── Sidebar / drawer ─────────────────────────────────────────────── -->
+  <aside class="admin-sidebar" [class.open]="drawerOpen" id="adminNav">
     <div class="sidebar-header">
-      <i class="fas fa-shield-alt me-2"></i>
-      <span class="brand">Admin Panel</span>
+      <span><i class="fas fa-shield-halved me-2"></i>Admin panel</span>
+      <button class="sidebar-close d-lg-none" (click)="closeDrawer()" aria-label="Close menu">
+        <i class="fas fa-xmark"></i>
+      </button>
     </div>
 
     <div class="sidebar-user">
-      <div class="user-avatar"><i class="fas fa-user-shield"></i></div>
-      <div class="user-info">
-        <div class="user-name">{{ authService.getUsername() }}</div>
+      <span class="user-avatar"><i class="fas fa-user-shield"></i></span>
+      <div class="min-w-0">
+        <div class="user-name truncate-1">{{ authService.getUsername() }}</div>
         <div class="user-role">Administrator</div>
       </div>
     </div>
 
     <nav class="sidebar-nav">
       <a routerLink="orders" routerLinkActive="active" class="nav-item">
-        <i class="fas fa-shopping-bag me-2"></i>Orders
+        <i class="fas fa-shopping-bag"></i>Orders
       </a>
       <a routerLink="products" routerLinkActive="active" class="nav-item">
-        <i class="fas fa-box me-2"></i>Products
+        <i class="fas fa-box"></i>Products
       </a>
     </nav>
 
     <div class="sidebar-footer">
       <a routerLink="/" class="nav-item">
-        <i class="fas fa-store me-2"></i>Back to Shop
+        <i class="fas fa-store"></i>Back to shop
       </a>
-      <button class="btn-logout" (click)="logout()">
-        <i class="fas fa-sign-out-alt me-2"></i>Logout
+      <button class="nav-item btn-logout" (click)="logout()">
+        <i class="fas fa-arrow-right-from-bracket"></i>Log out
       </button>
     </div>
   </aside>
 
-  <!-- Main Content -->
+  <!-- ── Main ─────────────────────────────────────────────────────────── -->
   <main class="admin-main">
-    <router-outlet></router-outlet>
-  </main>
 
+    <!-- Mobile bar: the only way into the drawer on small screens -->
+    <div class="admin-topbar d-lg-none">
+      <button class="topbar-btn" (click)="toggleDrawer()"
+              [attr.aria-expanded]="drawerOpen" aria-controls="adminNav">
+        <i class="fas fa-bars"></i>Menu
+      </button>
+      <span class="topbar-title"><i class="fas fa-shield-halved me-2"></i>Admin</span>
+    </div>
+
+    <div class="admin-content">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
 </div>

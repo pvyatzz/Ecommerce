@@ -1,4 +1,3 @@
-.main-content {
-  min-height: calc(100vh - 120px);
-  padding-top: 80px;
-}
+/* Shell layout lives in the global sheet (.app-shell / .main-content) so the
+   navbar height token stays in one place. Nothing component-scoped needed. */
+:host { display: contents; }

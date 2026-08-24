@@ -1,63 +1,107 @@
-<div class="container py-5">
-  <div *ngIf="loading" class="text-center py-5">
-    <div class="spinner-border text-primary"></div>
+<div class="container-page detail-page">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="row g-4 g-lg-5">
+    <div class="col-md-6">
+      <div class="skeleton" style="aspect-ratio: 1 / 1; border-radius: var(--r-xl);"></div>
+    </div>
+    <div class="col-md-6 stack-md align-content-start">
+      <div class="skeleton skeleton-line w-40" style="height: 14px;"></div>
+      <div class="skeleton skeleton-line w-80" style="height: 30px;"></div>
+      <div class="skeleton skeleton-line w-40" style="height: 30px;"></div>
+      <div class="skeleton skeleton-line w-80"></div>
+      <div class="skeleton skeleton-line w-60"></div>
+    </div>
   </div>
 
-  <div *ngIf="!loading && product" class="row g-5">
-    <!-- Image -->
-    <div class="col-md-5">
-      <div class="detail-img-wrapper">
+  <!-- Not found -->
+  <div *ngIf="!loading && !product" class="empty-state">
+    <div class="empty-state__icon"><i class="fas fa-magnifying-glass"></i></div>
+    <h5 class="mb-2">We couldn't find that product</h5>
+    <a routerLink="/products" class="btn btn-brand btn-sm mt-2">Back to shop</a>
+  </div>
+
+  <div *ngIf="!loading && product" class="row g-4 g-lg-5">
+
+    <!-- ── Image ──────────────────────────────────────────────────────── -->
+    <div class="col-md-6 col-lg-5">
+      <div class="detail-media">
+        <span class="ribbon ribbon-danger" *ngIf="product.unitsInStock === 0">Sold out</span>
         <img
           [src]="product.imageUrl"
           [alt]="product.name"
-          class="img-fluid detail-img"
-          onerror="this.src='https://placehold.co/500x400?text=No+Image'"
+          decoding="async"
+          (error)="onImgError($event)"
         />
       </div>
     </div>
 
-    <!-- Info -->
-    <div class="col-md-7">
-      <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a routerLink="/">Products</a></li>
-          <li class="breadcrumb-item active">{{ product.name }}</li>
+    <!-- ── Info ───────────────────────────────────────────────────────── -->
+    <div class="col-md-6 col-lg-7">
+
+      <nav aria-label="Breadcrumb">
+        <ol class="crumbs">
+          <li><a routerLink="/products">Shop</a></li>
+          <li aria-current="page" class="truncate-1">{{ product.name }}</li>
         </ol>
       </nav>
 
-      <h2 class="product-detail-name">{{ product.name }}</h2>
-      <p class="sku text-muted small">SKU: {{ product.sku }}</p>
+      <h1 class="detail-name">{{ product.name }}</h1>
 
-      <div class="price-tag mb-4">${{ product.unitPrice | number:'1.2-2' }}</div>
-
-      <p class="description">{{ product.description }}</p>
-
-      <div class="stock-badge mb-4">
-        <span *ngIf="product.unitsInStock > 0" class="badge bg-success">
-          <i class="fas fa-check-circle me-1"></i>In Stock ({{ product.unitsInStock }})
-        </span>
-        <span *ngIf="product.unitsInStock === 0" class="badge bg-danger">
-          <i class="fas fa-times-circle me-1"></i>Out of Stock
+      <div class="detail-meta">
+        <span class="mono">SKU {{ product.sku }}</span>
+        <span class="dot">·</span>
+        <span class="status-badge" [ngClass]="product.unitsInStock > 0 ? 'badge-complete' : 'badge-cancel'">
+          <i class="fas" [ngClass]="product.unitsInStock > 0 ? 'fa-check' : 'fa-xmark'"></i>
+          {{ product.unitsInStock > 0 ? product.unitsInStock + ' in stock' : 'Out of stock' }}
         </span>
       </div>
 
-      <!-- Quantity + Add -->
-      <div *ngIf="product.unitsInStock > 0" class="d-flex align-items-center gap-3 mb-4">
-        <div class="qty-control d-flex align-items-center">
-          <button class="btn btn-qty" (click)="decrement()">−</button>
-          <span class="qty-value">{{ quantity }}</span>
-          <button class="btn btn-qty" (click)="increment()">+</button>
+      <div class="detail-price money">${{ product.unitPrice | number:'1.2-2' }}</div>
+
+      <p class="detail-desc">{{ product.description }}</p>
+
+      <!-- Quantity + add (inline on desktop; the mobile bar below takes over
+           on phones so the action never scrolls out of reach) -->
+      <div *ngIf="product.unitsInStock > 0" class="buy-row">
+        <div class="qty-stepper">
+          <button class="btn-qty" (click)="decrement()" [disabled]="quantity <= 1" aria-label="Decrease quantity">&minus;</button>
+          <span class="qty-value" aria-live="polite">{{ quantity }}</span>
+          <button class="btn-qty" (click)="increment()" [disabled]="quantity >= product.unitsInStock" aria-label="Increase quantity">+</button>
         </div>
-        <button class="btn btn-primary-custom flex-grow-1" (click)="addToCart()">
-          <i class="fas fa-shopping-cart me-2"></i>
-          <span *ngIf="!added">Add to Cart</span>
-          <span *ngIf="added"><i class="fas fa-check me-1"></i>Added!</span>
+
+        <button class="btn btn-gradient buy-btn d-none d-lg-inline-flex" (click)="addToCart()">
+          <i class="fas" [ngClass]="added ? 'fa-check' : 'fa-cart-plus'"></i>
+          {{ added ? 'Added to cart' : 'Add to cart — $' + (lineTotal | number:'1.2-2') }}
         </button>
       </div>
 
-      <a routerLink="/products" class="btn btn-outline-secondary">
-        <i class="fas fa-arrow-left me-1"></i>Back to Products
-      </a>
+      <div class="trust-row">
+        <span><i class="fas fa-truck-fast"></i>Free shipping</span>
+        <span><i class="fas fa-rotate-left"></i>30-day returns</span>
+        <span><i class="fas fa-lock"></i>Secure checkout</span>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <a routerLink="/products" class="btn btn-ghost btn-sm">
+          <i class="fas fa-arrow-left"></i>Keep shopping
+        </a>
+        <a routerLink="/cart" class="btn btn-outline-brand btn-sm">
+          <i class="fas fa-shopping-cart"></i>View cart
+        </a>
+      </div>
     </div>
   </div>
+</div>
+
+<!-- ── Sticky mobile buy bar ────────────────────────────────────────────── -->
+<div class="mobile-bar" *ngIf="!loading && product && product.unitsInStock > 0">
+  <div class="mobile-bar__meta">
+    <div class="mobile-bar__label">Total</div>
+    <div class="mobile-bar__value">${{ lineTotal | number:'1.2-2' }}</div>
+  </div>
+  <button class="btn btn-gradient" (click)="addToCart()">
+    <i class="fas" [ngClass]="added ? 'fa-check' : 'fa-cart-plus'"></i>
+    {{ added ? 'Added' : 'Add to cart' }}
+  </button>
 </div>

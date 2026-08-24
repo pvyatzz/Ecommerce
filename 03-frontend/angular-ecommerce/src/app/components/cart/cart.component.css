@@ -1,121 +1,100 @@
-.page-title {
-  font-weight: 800;
-  color: var(--primary-color);
+.cart-page { padding-block: clamp(1.5rem, 1rem + 2vw, 3rem); }
+
+/* Clearance for the sticky mobile checkout bar */
+@media (max-width: 991.98px) {
+  .cart-page { padding-bottom: 6.5rem; }
 }
 
-.cart-card {
-  background: #fff;
-  border-radius: 14px;
-  padding: 1.25rem;
-  margin-bottom: 1rem;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-}
+.cart-head { margin-bottom: 1.5rem; }
 
-.cart-img {
-  width: 80px;
-  height: 80px;
-  object-fit: cover;
-  border-radius: 10px;
-}
-
-.item-name a {
-  color: #2d2d2d;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.item-name a:hover { color: var(--primary-color); }
-
-.item-price {
-  color: #888;
-  font-size: 0.85rem;
+.cart-list {
+  list-style: none;
   margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
 }
 
-.item-total {
-  font-weight: 700;
-  color: var(--primary-color);
-}
-
-.qty-control {
-  border: 2px solid #e0e0e0;
-  border-radius: 25px;
-  display: inline-flex;
+/* Explicit grid areas rather than Bootstrap columns — the old column widths
+   summed past 12 on phones and wrapped into an unreadable stack. */
+.cart-item {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "media info   remove"
+    "media qty    total";
   align-items: center;
+  gap: 0.5rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-xs);
+  padding: 0.9rem;
 }
 
-.btn-qty {
-  background: none;
+.ci-media {
+  grid-area: media;
+  align-self: start;
+  width: 84px;
+  height: 84px;
+  border-radius: var(--r-md);
+  background: linear-gradient(160deg, var(--surface-2), var(--surface-3));
+  border: 1px solid var(--line-2);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ci-media img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+
+.ci-info { grid-area: info; min-width: 0; }
+.ci-name {
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0 0 0.15rem;
+  letter-spacing: 0;
+}
+.ci-name a { color: var(--ink); }
+.ci-name a:hover { color: var(--brand-700); }
+.ci-unit { font-size: 0.8rem; color: var(--ink-3); }
+
+.ci-qty { grid-area: qty; }
+
+.ci-total {
+  grid-area: total;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--ink);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ci-remove {
+  grid-area: remove;
+  justify-self: end;
+  width: 38px;
+  height: 38px;
   border: none;
-  padding: 0.2rem 0.7rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--primary-color);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-4);
   cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background var(--t-fast), color var(--t-fast);
 }
+.ci-remove:hover { background: var(--danger-100); color: var(--danger-600); }
 
-.btn-qty:hover {
-  background: var(--primary-color);
-  color: #fff;
+/* Single row from tablet up */
+@media (min-width: 768px) {
+  .cart-item {
+    grid-template-columns: 84px minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "media info qty total remove";
+    gap: 1.15rem;
+    padding: 1rem 1.15rem;
+  }
+  .ci-media { align-self: center; }
+  .ci-total { min-width: 6ch; }
 }
-
-.qty-value {
-  min-width: 30px;
-  text-align: center;
-  font-weight: 600;
-}
-
-.btn-remove {
-  background: none;
-  border: none;
-  color: #ccc;
-  cursor: pointer;
-  font-size: 1rem;
-  transition: color 0.2s;
-}
-
-.btn-remove:hover { color: #dc3545; }
-
-.summary-card {
-  background: #fff;
-  border-radius: 16px;
-  padding: 1.75rem;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  position: sticky;
-  top: 90px;
-}
-
-.summary-title {
-  font-weight: 700;
-  color: var(--primary-color);
-  margin-bottom: 1.25rem;
-}
-
-.total-price {
-  font-size: 1.25rem;
-  color: var(--primary-color);
-}
-
-.btn-checkout {
-  background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
-  color: #fff;
-  border: none;
-  border-radius: 30px;
-  padding: 0.75rem;
-  font-weight: 600;
-  font-size: 1rem;
-  transition: opacity 0.2s;
-}
-
-.btn-checkout:hover { opacity: 0.9; color: #fff; }
-
-.btn-primary-custom {
-  background: var(--primary-color);
-  color: #fff;
-  border: none;
-  border-radius: 30px;
-  padding: 0.6rem 1.5rem;
-  font-weight: 600;
-}
-
-.btn-primary-custom:hover { background: var(--accent-color); color: #fff; }

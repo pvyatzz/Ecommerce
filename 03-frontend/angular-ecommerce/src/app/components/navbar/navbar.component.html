@@ -1,79 +1,144 @@
-<nav class="navbar navbar-expand-lg fixed-top">
-  <div class="container">
+<nav class="navbar fixed-top" [class.is-scrolled]="scrolled">
+  <div class="container-page nav-inner">
+
     <!-- Brand -->
     <a class="navbar-brand" routerLink="/">
-      <i class="fas fa-store me-2"></i>ShopEasy
+      <span class="brand-mark"><i class="fas fa-store"></i></span>
+      <span>ShopEasy</span>
     </a>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+    <!-- Desktop search -->
+    <form class="search-form nav-search d-none d-lg-flex" (ngSubmit)="search()">
+      <div class="input-group">
+        <input
+          type="search"
+          class="form-control search-input"
+          placeholder="Search products..."
+          aria-label="Search products"
+          [(ngModel)]="searchKeyword"
+          name="search"
+        />
+        <button class="btn btn-search" type="submit" aria-label="Search">
+          <i class="fas fa-search"></i>
+        </button>
+      </div>
+    </form>
 
-    <div class="collapse navbar-collapse" id="navbarContent">
-      <!-- Search -->
-      <form class="d-flex mx-auto search-form" (ngSubmit)="search()">
-        <div class="input-group">
-          <input
-            type="search"
-            class="form-control search-input"
-            placeholder="Search products..."
-            [(ngModel)]="searchKeyword"
-            name="search"
-          />
-          <button class="btn btn-search" type="submit">
-            <i class="fas fa-search"></i>
-          </button>
-        </div>
-      </form>
+    <div class="nav-actions">
 
-      <!-- Right links -->
-      <ul class="navbar-nav ms-auto align-items-center gap-2">
-        <!-- Cart -->
-        <li class="nav-item">
-          <a class="nav-link cart-link" routerLink="/cart">
-            <i class="fas fa-shopping-cart"></i>
-            <span class="cart-badge" *ngIf="cartCount > 0">{{ cartCount }}</span>
+      <!-- Cart stays reachable at every breakpoint -->
+      <a class="nav-icon-btn" routerLink="/cart" [attr.aria-label]="'Cart, ' + cartCount + ' items'">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-badge" *ngIf="cartCount > 0">{{ cartCount > 99 ? '99+' : cartCount }}</span>
+      </a>
+
+      <!-- Desktop links -->
+      <div class="d-none d-lg-flex align-items-center gap-2">
+        <ng-container *ngIf="authService.isLoggedIn(); else desktopGuest">
+          <a class="btn btn-accent btn-sm" *ngIf="authService.isAdmin()" routerLink="/admin">
+            <i class="fas fa-shield-halved"></i>Admin
           </a>
-        </li>
-
-        <!-- Logged in -->
-        <ng-container *ngIf="authService.isLoggedIn(); else guestLinks">
-          <li class="nav-item" *ngIf="authService.isAdmin()">
-            <a class="btn btn-admin btn-sm" routerLink="/admin">
-              <i class="fas fa-shield-alt me-1"></i>Admin
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-white" routerLink="/my-orders" routerLinkActive="active">
-              <i class="fas fa-history me-1"></i>My Orders
-            </a>
-          </li>
-          <li class="nav-item">
-            <span class="nav-link username-text">
-              <i class="fas fa-user-circle me-1"></i>{{ authService.getUsername() }}
-            </span>
-          </li>
-          <li class="nav-item">
-            <button class="btn btn-outline-light btn-sm" (click)="logout()">
-              <i class="fas fa-sign-out-alt me-1"></i>Logout
-            </button>
-          </li>
+          <a class="nav-text-link" routerLink="/my-orders" routerLinkActive="active">
+            <i class="fas fa-box-open me-1"></i>My Orders
+          </a>
+          <span class="nav-user" title="Signed in">
+            <i class="fas fa-user-circle"></i>{{ authService.getUsername() }}
+          </span>
+          <button class="btn btn-outline-light btn-sm" (click)="logout()">
+            <i class="fas fa-arrow-right-from-bracket"></i>Logout
+          </button>
         </ng-container>
 
-        <!-- Guest -->
-        <ng-template #guestLinks>
-          <li class="nav-item">
-            <a class="btn btn-outline-light btn-sm" routerLink="/login">
-              <i class="fas fa-sign-in-alt me-1"></i>Login
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="btn btn-accent btn-sm" routerLink="/register">
-              <i class="fas fa-user-plus me-1"></i>Register
-            </a>
-          </li>
+        <ng-template #desktopGuest>
+          <a class="btn btn-outline-light btn-sm" routerLink="/login">Sign in</a>
+          <a class="btn btn-accent btn-sm" routerLink="/register">Register</a>
         </ng-template>
-      </ul>
+      </div>
+
+      <!-- Mobile menu button -->
+      <button
+        class="nav-icon-btn d-lg-none"
+        type="button"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen"
+        aria-controls="mobileNav"
+        [attr.aria-label]="menuOpen ? 'Close menu' : 'Open menu'"
+      >
+        <i class="fas" [ngClass]="menuOpen ? 'fa-xmark' : 'fa-bars'"></i>
+      </button>
     </div>
   </div>
 </nav>
+
+<!-- ── Mobile nav sheet ─────────────────────────────────────────────────── -->
+<div class="nav-backdrop d-lg-none" [class.show]="menuOpen" (click)="closeMenu()"></div>
+
+<div id="mobileNav" class="nav-sheet d-lg-none" [class.open]="menuOpen">
+
+  <form class="mb-3" (ngSubmit)="search()">
+    <div class="input-group">
+      <input
+        type="search"
+        class="form-control search-input"
+        placeholder="Search products..."
+        aria-label="Search products"
+        [(ngModel)]="searchKeyword"
+        name="mobileSearch"
+      />
+      <button class="btn btn-search" type="submit" aria-label="Search">
+        <i class="fas fa-search"></i>
+      </button>
+    </div>
+  </form>
+
+  <!-- Signed in -->
+  <ng-container *ngIf="authService.isLoggedIn(); else mobileGuest">
+    <div class="sheet-user">
+      <span class="sheet-avatar"><i class="fas fa-user"></i></span>
+      <div>
+        <div class="sheet-user__name">{{ authService.getUsername() }}</div>
+        <div class="sheet-user__role">{{ authService.isAdmin() ? 'Administrator' : 'Customer' }}</div>
+      </div>
+    </div>
+
+    <a class="sheet-row" routerLink="/products" (click)="closeMenu()">
+      <i class="fas fa-store"></i>Shop all products<i class="fas fa-chevron-right ms-auto chev"></i>
+    </a>
+    <a class="sheet-row" routerLink="/cart" (click)="closeMenu()">
+      <i class="fas fa-shopping-cart"></i>Your cart
+      <span class="sheet-count" *ngIf="cartCount > 0">{{ cartCount }}</span>
+      <i class="fas fa-chevron-right ms-auto chev"></i>
+    </a>
+    <a class="sheet-row" routerLink="/my-orders" (click)="closeMenu()">
+      <i class="fas fa-box-open"></i>My orders<i class="fas fa-chevron-right ms-auto chev"></i>
+    </a>
+    <a class="sheet-row" *ngIf="authService.isAdmin()" routerLink="/admin" (click)="closeMenu()">
+      <i class="fas fa-shield-halved"></i>Admin panel<i class="fas fa-chevron-right ms-auto chev"></i>
+    </a>
+
+    <button class="btn btn-ghost w-100 mt-3" (click)="logout()">
+      <i class="fas fa-arrow-right-from-bracket"></i>Log out
+    </button>
+  </ng-container>
+
+  <!-- Guest -->
+  <ng-template #mobileGuest>
+    <a class="sheet-row" routerLink="/products" (click)="closeMenu()">
+      <i class="fas fa-store"></i>Shop all products<i class="fas fa-chevron-right ms-auto chev"></i>
+    </a>
+    <a class="sheet-row" routerLink="/cart" (click)="closeMenu()">
+      <i class="fas fa-shopping-cart"></i>Your cart
+      <span class="sheet-count" *ngIf="cartCount > 0">{{ cartCount }}</span>
+      <i class="fas fa-chevron-right ms-auto chev"></i>
+    </a>
+
+    <div class="d-grid gap-2 mt-3">
+      <a class="btn btn-gradient" routerLink="/login" (click)="closeMenu()">
+        <i class="fas fa-arrow-right-to-bracket"></i>Sign in
+      </a>
+      <a class="btn btn-ghost" routerLink="/register" (click)="closeMenu()">
+        <i class="fas fa-user-plus"></i>Create an account
+      </a>
+    </div>
+  </ng-template>
+</div>

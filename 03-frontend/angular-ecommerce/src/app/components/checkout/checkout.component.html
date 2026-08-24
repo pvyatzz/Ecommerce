@@ -1,63 +1,70 @@
-<div class="container py-5">
+<div class="container-page checkout-page">
 
-  <!-- SUCCESS -->
-  <div *ngIf="submitted" class="success-card text-center">
-    <div class="success-icon mb-4"><i class="fas fa-check-circle fa-4x"></i></div>
-    <h3 class="fw-bold">Order Placed Successfully!</h3>
-    <p class="text-muted mb-2">Your tracking number:</p>
-    <div class="tracking-number">{{ trackingNumber }}</div>
-    <a routerLink="/" class="btn btn-primary-custom mt-4">
-      <i class="fas fa-arrow-left me-2"></i>Continue Shopping
-    </a>
-    <a routerLink="/my-orders" class="btn btn-outline-secondary mt-4 ms-2">
-      <i class="fas fa-history me-2"></i>View My Orders
-    </a>
+  <!-- ── SUCCESS ────────────────────────────────────────────────────────── -->
+  <div *ngIf="submitted" class="success-card">
+    <div class="success-icon"><i class="fas fa-check"></i></div>
+    <h1 class="h3 mb-2">Order placed</h1>
+    <p class="text-soft mb-3">Thanks! We've emailed you the details.</p>
+
+    <div class="tracking-label">Tracking number</div>
+    <div class="tracking-number mono">{{ trackingNumber }}</div>
+
+    <div class="d-grid d-sm-flex gap-2 justify-content-center mt-4">
+      <a routerLink="/my-orders" class="btn btn-gradient">
+        <i class="fas fa-box-open"></i>View my orders
+      </a>
+      <a routerLink="/products" class="btn btn-ghost">
+        <i class="fas fa-arrow-left"></i>Continue shopping
+      </a>
+    </div>
   </div>
 
-  <!-- CHECKOUT STEPPER -->
+  <!-- ── CHECKOUT ───────────────────────────────────────────────────────── -->
   <div *ngIf="!submitted" class="row g-4">
     <div class="col-lg-7">
 
-      <!-- Step indicators -->
-      <div class="stepper mb-4">
-        <div *ngFor="let s of [1,2,3,4]" class="step-item" [class.active]="step === s" [class.done]="step > s">
-          <div class="step-circle">
+      <!-- Step indicators: labels on tablet up, compact dots on phones -->
+      <ol class="stepper" [attr.aria-label]="'Checkout step ' + step + ' of ' + totalSteps">
+        <li
+          *ngFor="let s of [1, 2, 3, 4]"
+          class="step-item"
+          [class.active]="step === s"
+          [class.done]="step > s"
+          [attr.aria-current]="step === s ? 'step' : null"
+        >
+          <span class="step-circle">
             <i *ngIf="step > s" class="fas fa-check"></i>
             <span *ngIf="step <= s">{{ s }}</span>
-          </div>
-          <div class="step-label">
-            <span *ngIf="s===1">Info</span>
-            <span *ngIf="s===2">Shipping</span>
-            <span *ngIf="s===3">Billing</span>
-            <span *ngIf="s===4">Payment</span>
-          </div>
-          <div *ngIf="s < 4" class="step-line" [class.done]="step > s"></div>
-        </div>
-      </div>
+          </span>
+          <span class="step-label">
+            {{ s === 1 ? 'Info' : s === 2 ? 'Shipping' : s === 3 ? 'Billing' : 'Payment' }}
+          </span>
+        </li>
+      </ol>
 
       <div class="checkout-card">
-        <h4 class="section-title mb-4">
-          <i class="fas {{ stepIcon }} me-2"></i>{{ stepTitle }}
-        </h4>
+        <h1 class="h4 mb-4">
+          <i class="fas {{ stepIcon }} me-2" style="color: var(--accent-500);"></i>{{ stepTitle }}
+        </h1>
 
-        <!-- STEP 1: Customer Info -->
+        <!-- STEP 1: Customer -->
         <div *ngIf="step === 1" [formGroup]="customerForm">
           <div class="row g-3">
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <div class="form-floating">
-                <input type="text" id="firstName" class="form-control"
+                <input type="text" id="firstName" class="form-control" autocomplete="given-name"
                   [class.is-invalid]="customerForm.get('firstName')!.invalid && customerForm.get('firstName')!.touched"
                   placeholder="First Name" formControlName="firstName" />
-                <label for="firstName">First Name</label>
+                <label for="firstName">First name</label>
                 <div class="invalid-feedback">Required.</div>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <div class="form-floating">
-                <input type="text" id="lastName" class="form-control"
+                <input type="text" id="lastName" class="form-control" autocomplete="family-name"
                   [class.is-invalid]="customerForm.get('lastName')!.invalid && customerForm.get('lastName')!.touched"
                   placeholder="Last Name" formControlName="lastName" />
-                <label for="lastName">Last Name</label>
+                <label for="lastName">Last name</label>
                 <div class="invalid-feedback">Required.</div>
               </div>
             </div>
@@ -65,11 +72,11 @@
               <div class="form-floating">
                 <input type="email" id="email" class="form-control bg-light"
                   placeholder="Email" formControlName="email" readonly />
-                <label for="email"><i class="fas fa-lock me-1 text-muted"></i>Email Address (account)</label>
-                <div class="form-text text-muted ps-1">
-                  <i class="fas fa-info-circle me-1"></i>Tied to your account – orders will appear in My Orders.
-                </div>
+                <label for="email"><i class="fas fa-lock me-1"></i>Email address</label>
               </div>
+              <p class="field-hint">
+                <i class="fas fa-circle-info"></i>Tied to your account — orders appear under My Orders.
+              </p>
             </div>
           </div>
         </div>
@@ -79,52 +86,52 @@
           <div class="row g-3">
             <div class="col-12">
               <div class="form-floating">
-                <input type="text" id="sStreet" class="form-control"
+                <input type="text" id="sStreet" class="form-control" autocomplete="shipping street-address"
                   [class.is-invalid]="shippingForm.get('street')!.invalid && shippingForm.get('street')!.touched"
                   placeholder="Street" formControlName="street" />
-                <label for="sStreet">Street Address</label>
+                <label for="sStreet">Street address</label>
                 <div class="invalid-feedback">Required.</div>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <div class="form-floating">
-                <input type="text" id="sCity" class="form-control"
+                <input type="text" id="sCity" class="form-control" autocomplete="shipping address-level2"
                   [class.is-invalid]="shippingForm.get('city')!.invalid && shippingForm.get('city')!.touched"
                   placeholder="City" formControlName="city" />
                 <label for="sCity">City</label>
                 <div class="invalid-feedback">Required.</div>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <div class="form-floating">
-                <input type="text" id="sZip" class="form-control"
+                <input type="text" id="sZip" class="form-control" inputmode="numeric" autocomplete="shipping postal-code"
                   [class.is-invalid]="shippingForm.get('zipCode')!.invalid && shippingForm.get('zipCode')!.touched"
                   placeholder="ZIP" formControlName="zipCode" />
-                <label for="sZip">ZIP / Postal Code</label>
+                <label for="sZip">ZIP / postal code</label>
                 <div class="invalid-feedback">Enter a valid ZIP (e.g. 12345).</div>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <div class="form-floating">
-                <select id="sCountry" class="form-select"
+                <select id="sCountry" class="form-select" autocomplete="shipping country"
                   [class.is-invalid]="shippingForm.get('country')!.invalid && shippingForm.get('country')!.touched"
                   formControlName="country" (change)="onShippingCountryChange()">
-                  <option value="">Select Country</option>
+                  <option value="">Select country</option>
                   <option *ngFor="let c of shippingCountries" [value]="c.code">{{ c.name }}</option>
                 </select>
                 <label for="sCountry">Country</label>
                 <div class="invalid-feedback">Required.</div>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <div class="form-floating">
                 <select id="sState" class="form-select"
                   [class.is-invalid]="shippingForm.get('state')!.invalid && shippingForm.get('state')!.touched"
                   formControlName="state">
-                  <option value="">Select State</option>
+                  <option value="">Select state</option>
                   <option *ngFor="let s of shippingStates" [value]="s.name">{{ s.name }}</option>
                 </select>
-                <label for="sState">State / Province</label>
+                <label for="sState">State / province</label>
                 <div class="invalid-feedback">Required.</div>
               </div>
             </div>
@@ -133,63 +140,61 @@
 
         <!-- STEP 3: Billing -->
         <div *ngIf="step === 3">
-          <div class="form-check same-check mb-4">
-            <input class="form-check-input" type="checkbox" id="sameCheck"
+          <label class="same-check" for="sameCheck">
+            <input class="form-check-input m-0" type="checkbox" id="sameCheck"
               [checked]="sameAsShipping" (change)="toggleSameAsShipping()" />
-            <label class="form-check-label fw-semibold" for="sameCheck">
-              <i class="fas fa-copy me-1"></i>Same as shipping address
-            </label>
-          </div>
+            <span class="fw-semibold">Same as shipping address</span>
+          </label>
 
           <div [formGroup]="billingForm" class="row g-3">
             <div class="col-12">
               <div class="form-floating">
-                <input type="text" id="bStreet" class="form-control"
+                <input type="text" id="bStreet" class="form-control" autocomplete="billing street-address"
                   [class.is-invalid]="billingForm.get('street')!.invalid && billingForm.get('street')!.touched"
                   placeholder="Street" formControlName="street" />
-                <label for="bStreet">Street Address</label>
+                <label for="bStreet">Street address</label>
                 <div class="invalid-feedback">Required.</div>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <div class="form-floating">
-                <input type="text" id="bCity" class="form-control"
+                <input type="text" id="bCity" class="form-control" autocomplete="billing address-level2"
                   [class.is-invalid]="billingForm.get('city')!.invalid && billingForm.get('city')!.touched"
                   placeholder="City" formControlName="city" />
                 <label for="bCity">City</label>
                 <div class="invalid-feedback">Required.</div>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <div class="form-floating">
-                <input type="text" id="bZip" class="form-control"
+                <input type="text" id="bZip" class="form-control" inputmode="numeric" autocomplete="billing postal-code"
                   [class.is-invalid]="billingForm.get('zipCode')!.invalid && billingForm.get('zipCode')!.touched"
                   placeholder="ZIP" formControlName="zipCode" />
-                <label for="bZip">ZIP / Postal Code</label>
+                <label for="bZip">ZIP / postal code</label>
                 <div class="invalid-feedback">Enter a valid ZIP (e.g. 12345).</div>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <div class="form-floating">
-                <select id="bCountry" class="form-select"
+                <select id="bCountry" class="form-select" autocomplete="billing country"
                   [class.is-invalid]="billingForm.get('country')!.invalid && billingForm.get('country')!.touched"
                   formControlName="country" (change)="onBillingCountryChange()">
-                  <option value="">Select Country</option>
+                  <option value="">Select country</option>
                   <option *ngFor="let c of shippingCountries" [value]="c.code">{{ c.name }}</option>
                 </select>
                 <label for="bCountry">Country</label>
                 <div class="invalid-feedback">Required.</div>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <div class="form-floating">
                 <select id="bState" class="form-select"
                   [class.is-invalid]="billingForm.get('state')!.invalid && billingForm.get('state')!.touched"
                   formControlName="state">
-                  <option value="">Select State</option>
+                  <option value="">Select state</option>
                   <option *ngFor="let s of billingStates" [value]="s.name">{{ s.name }}</option>
                 </select>
-                <label for="bState">State / Province</label>
+                <label for="bState">State / province</label>
                 <div class="invalid-feedback">Required.</div>
               </div>
             </div>
@@ -198,13 +203,16 @@
 
         <!-- STEP 4: Payment -->
         <div *ngIf="step === 4" [formGroup]="paymentForm">
-          <div class="card-preview mb-4">
-            <div class="card-chip"><i class="fas fa-microchip"></i></div>
-            <div class="card-number-display">{{ maskCard() || '���� ���� ���� ����' }}</div>
+          <div class="card-preview">
+            <div class="card-top">
+              <i class="fas fa-microchip card-chip"></i>
+              <i class="fas fa-wifi card-tap"></i>
+            </div>
+            <div class="card-number mono">{{ cardDisplay }}</div>
             <div class="card-bottom">
               <div>
-                <div class="card-label">Card Holder</div>
-                <div class="card-value">{{ paymentForm.get('cardName')?.value || 'YOUR NAME' }}</div>
+                <div class="card-label">Card holder</div>
+                <div class="card-value truncate-1">{{ paymentForm.get('cardName')?.value || 'YOUR NAME' }}</div>
               </div>
               <div class="text-end">
                 <div class="card-label">Expires</div>
@@ -216,100 +224,103 @@
           <div class="row g-3">
             <div class="col-12">
               <div class="form-floating">
-                <input type="text" id="cardName" class="form-control"
+                <input type="text" id="cardName" class="form-control" autocomplete="cc-name"
                   [class.is-invalid]="paymentForm.get('cardName')!.invalid && paymentForm.get('cardName')!.touched"
                   placeholder="Name on Card" formControlName="cardName" />
-                <label for="cardName"><i class="fas fa-user me-1"></i>Name on Card</label>
+                <label for="cardName"><i class="fas fa-user me-1"></i>Name on card</label>
                 <div class="invalid-feedback">Required.</div>
               </div>
             </div>
             <div class="col-12">
               <div class="form-floating">
-                <input type="text" id="cardNumber" class="form-control"
+                <input type="text" id="cardNumber" class="form-control" inputmode="numeric" autocomplete="cc-number"
                   [class.is-invalid]="paymentForm.get('cardNumber')!.invalid && paymentForm.get('cardNumber')!.touched"
                   placeholder="Card Number" formControlName="cardNumber"
                   maxlength="16" (input)="formatCardNumber($event)" />
-                <label for="cardNumber"><i class="fas fa-credit-card me-1"></i>Card Number (16 digits)</label>
+                <label for="cardNumber"><i class="fas fa-credit-card me-1"></i>Card number</label>
                 <div class="invalid-feedback">Enter a valid 16-digit card number.</div>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-6">
               <div class="form-floating">
-                <input type="text" id="expiry" class="form-control"
+                <input type="text" id="expiry" class="form-control" inputmode="numeric" autocomplete="cc-exp"
                   [class.is-invalid]="paymentForm.get('expiry')!.invalid && paymentForm.get('expiry')!.touched"
                   placeholder="MM/YY" formControlName="expiry"
                   maxlength="5" (input)="formatExpiry($event)" />
-                <label for="expiry"><i class="fas fa-calendar me-1"></i>Expiry (MM/YY)</label>
-                <div class="invalid-feedback">Enter valid expiry, e.g. 08/27.</div>
+                <label for="expiry">Expiry</label>
+                <div class="invalid-feedback">e.g. 08/27.</div>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-6">
               <div class="form-floating">
-                <input type="password" id="cvv" class="form-control"
+                <input type="password" id="cvv" class="form-control" inputmode="numeric" autocomplete="cc-csc"
                   [class.is-invalid]="paymentForm.get('cvv')!.invalid && paymentForm.get('cvv')!.touched"
                   placeholder="CVV" formControlName="cvv" maxlength="4" />
                 <label for="cvv"><i class="fas fa-lock me-1"></i>CVV</label>
-                <div class="invalid-feedback">Enter 3 or 4 digit CVV.</div>
+                <div class="invalid-feedback">3 or 4 digits.</div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Nav Buttons -->
-        <div class="step-nav mt-4 d-flex justify-content-between">
-          <button class="btn btn-back" (click)="back()" *ngIf="step > 1">
-            <i class="fas fa-arrow-left me-2"></i>Back
+        <!-- Nav buttons -->
+        <div class="step-nav">
+          <button class="btn btn-ghost" (click)="back()" *ngIf="step > 1">
+            <i class="fas fa-arrow-left"></i>Back
           </button>
-          <div *ngIf="step === 1"></div>
 
-          <button *ngIf="step < 4" class="btn btn-next ms-auto" (click)="next()">
-            Next <i class="fas fa-arrow-right ms-2"></i>
+          <button *ngIf="step < 4" class="btn btn-brand step-next" (click)="next()">
+            Continue<i class="fas fa-arrow-right"></i>
           </button>
-          <button *ngIf="step === 4" class="btn btn-place-order ms-auto" (click)="placeOrder()" [disabled]="loading">
-            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
-            <i *ngIf="!loading" class="fas fa-lock me-2"></i>
-            {{ loading ? 'Placing order...' : 'Place Order' }}
+          <button *ngIf="step === 4" class="btn btn-success-solid step-next" (click)="placeOrder()" [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm"></span>
+            <i *ngIf="!loading" class="fas fa-lock"></i>
+            {{ loading ? 'Placing order…' : 'Place order · $' + (totalPrice | number:'1.2-2') }}
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Order Summary -->
+    <!-- ── Order summary ──────────────────────────────────────────────── -->
     <div class="col-lg-5">
       <div class="summary-card">
-        <h5 class="summary-title"><i class="fas fa-receipt me-2"></i>Order Summary</h5>
-        <div class="d-flex justify-content-between mb-2">
-          <span class="text-muted">Items ({{ totalQuantity }})</span>
-          <span>${{ totalPrice | number:'1.2-2' }}</span>
+        <h2 class="summary-title h5"><i class="fas fa-receipt"></i>Order summary</h2>
+
+        <div class="summary-row">
+          <span class="label">Items ({{ totalQuantity }})</span>
+          <span class="money">${{ totalPrice | number:'1.2-2' }}</span>
         </div>
-        <div class="d-flex justify-content-between mb-2">
-          <span class="text-muted">Shipping</span>
-          <span class="text-success">Free</span>
-        </div>
-        <hr />
-        <div class="d-flex justify-content-between mb-2">
-          <strong>Total</strong>
-          <strong class="total-price">${{ totalPrice | number:'1.2-2' }}</strong>
+        <div class="summary-row">
+          <span class="label">Shipping</span>
+          <span class="fw-semibold" style="color: var(--success-600);">Free</span>
         </div>
 
-        <div *ngIf="step > 1" class="review-section mt-3">
+        <div class="summary-total">
+          <strong>Total</strong>
+          <span class="amount">${{ totalPrice | number:'1.2-2' }}</span>
+        </div>
+
+        <div *ngIf="step > 1" class="review-section">
           <div class="review-row" *ngIf="customerForm.valid">
-            <i class="fas fa-user me-2 text-muted"></i>
+            <i class="fas fa-user"></i>
             <span>{{ customerForm.get('firstName')?.value }} {{ customerForm.get('lastName')?.value }}</span>
           </div>
           <div class="review-row" *ngIf="step > 2 && shippingForm.valid">
-            <i class="fas fa-shipping-fast me-2 text-muted"></i>
+            <i class="fas fa-shipping-fast"></i>
             <span>{{ shippingForm.get('city')?.value }}, {{ shippingForm.get('country')?.value }}</span>
           </div>
           <div class="review-row" *ngIf="step === 4 && paymentForm.get('cardNumber')?.value">
-            <i class="fas fa-credit-card me-2 text-muted"></i>
-            <span>{{ maskCard() }}</span>
+            <i class="fas fa-credit-card"></i>
+            <span class="mono">{{ maskCard() }}</span>
           </div>
         </div>
 
-        <div class="step-progress mt-4">
-          <div class="progress-label text-muted small mb-1">Step {{ step }} of {{ totalSteps }}</div>
-          <div class="progress" style="height:6px;">
+        <div class="mt-4">
+          <div class="d-flex justify-content-between small text-soft mb-1">
+            <span>Step {{ step }} of {{ totalSteps }}</span>
+            <span>{{ (step / totalSteps) * 100 | number:'1.0-0' }}%</span>
+          </div>
+          <div class="progress" style="height: 6px;">
             <div class="progress-bar" [style.width.%]="(step / totalSteps) * 100"></div>
           </div>
         </div>

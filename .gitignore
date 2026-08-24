@@ -21,6 +21,10 @@ pnpm-debug.log*
 .env.*
 !.env.example
 
+# Personal deploy checklist -- kept local because it gets filled in with real
+# database hosts and passwords. DEPLOYMENT.md covers the same ground safely.
+DEPLOY-STEP-BY-STEP.md
+
 # Frontend (Angular)
 03-frontend/angular-ecommerce/node_modules/
 03-frontend/angular-ecommerce/dist/

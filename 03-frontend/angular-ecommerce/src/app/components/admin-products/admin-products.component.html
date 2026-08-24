@@ -1,170 +1,180 @@
-<div class="page-header mb-4">
-  <h4 class="page-title"><i class="fas fa-box me-2"></i>Products</h4>
-  <button class="btn btn-add" (click)="openAddForm()">
-    <i class="fas fa-plus me-1"></i>Add Product
+<header class="page-header">
+  <div>
+    <h1 class="page-title h4 mb-1"><i class="fas fa-box me-2"></i>Products</h1>
+    <p class="text-soft small mb-0">{{ totalElements }} in catalog</p>
+  </div>
+  <button class="btn btn-accent btn-sm" (click)="openAddForm()">
+    <i class="fas fa-plus"></i><span class="d-none d-sm-inline">Add product</span>
   </button>
-</div>
+</header>
 
 <!-- Alerts -->
-<div *ngIf="successMsg" class="alert-success-bar">{{ successMsg }}</div>
-<div *ngIf="errorMsg" class="alert-error-bar">{{ errorMsg }}</div>
+<div *ngIf="successMsg" class="inline-alert alert-ok"><i class="fas fa-circle-check"></i>{{ successMsg }}</div>
+<div *ngIf="errorMsg" class="inline-alert alert-bad"><i class="fas fa-circle-exclamation"></i>{{ errorMsg }}</div>
 
-<!-- Slide-in form panel -->
-<div class="form-panel" [class.open]="showForm">
-  <div class="form-panel-inner">
-    <div class="form-panel-header">
-      <h5>{{ isEditing ? 'Edit Product' : 'New Product' }}</h5>
-      <button class="btn-close-panel" (click)="closeForm()"><i class="fas fa-times"></i></button>
+<!-- ── Edit panel: side drawer on desktop, full-screen sheet on mobile ─── -->
+<div class="panel-backdrop" [class.show]="showForm" (click)="closeForm()"></div>
+
+<section class="form-panel" [class.open]="showForm" aria-label="Product form">
+  <div class="form-panel-header">
+    <h2 class="h5 mb-0">{{ isEditing ? 'Edit product' : 'New product' }}</h2>
+    <button class="btn-icon" (click)="closeForm()" aria-label="Close"><i class="fas fa-xmark"></i></button>
+  </div>
+
+  <form [formGroup]="productForm" (ngSubmit)="save()" class="form-panel-body">
+    <div class="row g-3">
+      <div class="col-12">
+        <div class="form-floating">
+          <input type="text" id="pName" class="form-control"
+            [class.is-invalid]="f('name')!.invalid && f('name')!.touched"
+            placeholder="Name" formControlName="name" />
+          <label for="pName">Product name</label>
+          <div class="invalid-feedback">Required.</div>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="form-floating">
+          <input type="text" id="pSku" class="form-control"
+            [class.is-invalid]="f('sku')!.invalid && f('sku')!.touched"
+            placeholder="SKU" formControlName="sku" />
+          <label for="pSku">SKU</label>
+          <div class="invalid-feedback">Required.</div>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="form-floating">
+          <select id="pCat" class="form-select"
+            [class.is-invalid]="f('categoryId')!.invalid && f('categoryId')!.touched"
+            formControlName="categoryId">
+            <option value="">Select category</option>
+            <option *ngFor="let c of categories" [value]="c.id">{{ c.categoryName }}</option>
+          </select>
+          <label for="pCat">Category</label>
+          <div class="invalid-feedback">Required.</div>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="form-floating">
+          <input type="number" id="pPrice" class="form-control" inputmode="decimal" step="0.01"
+            [class.is-invalid]="f('unitPrice')!.invalid && f('unitPrice')!.touched"
+            placeholder="Price" formControlName="unitPrice" />
+          <label for="pPrice">Unit price ($)</label>
+          <div class="invalid-feedback">Must be greater than 0.</div>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="form-floating">
+          <input type="number" id="pStock" class="form-control" inputmode="numeric"
+            [class.is-invalid]="f('unitsInStock')!.invalid && f('unitsInStock')!.touched"
+            placeholder="Stock" formControlName="unitsInStock" />
+          <label for="pStock">Units in stock</label>
+          <div class="invalid-feedback">Required.</div>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="form-floating">
+          <input type="url" id="pImg" class="form-control" inputmode="url"
+            placeholder="Image URL" formControlName="imageUrl" />
+          <label for="pImg">Image URL (optional)</label>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="form-floating">
+          <textarea id="pDesc" class="form-control" placeholder="Description"
+            formControlName="description" style="height: 110px;"></textarea>
+          <label for="pDesc">Description</label>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="pActive" formControlName="active" />
+          <label class="form-check-label" for="pActive">Active (visible in store)</label>
+        </div>
+      </div>
     </div>
 
-    <form [formGroup]="productForm" (ngSubmit)="save()" class="product-form">
-      <div class="row g-3">
-        <div class="col-12">
-          <div class="form-floating">
-            <input type="text" id="pName" class="form-control"
-              [class.is-invalid]="f('name')!.invalid && f('name')!.touched"
-              placeholder="Name" formControlName="name" />
-            <label for="pName">Product Name</label>
-            <div class="invalid-feedback">Required.</div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="form-floating">
-            <input type="text" id="pSku" class="form-control"
-              [class.is-invalid]="f('sku')!.invalid && f('sku')!.touched"
-              placeholder="SKU" formControlName="sku" />
-            <label for="pSku">SKU</label>
-            <div class="invalid-feedback">Required.</div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="form-floating">
-            <select id="pCat" class="form-select"
-              [class.is-invalid]="f('categoryId')!.invalid && f('categoryId')!.touched"
-              formControlName="categoryId">
-              <option value="">Select Category</option>
-              <option *ngFor="let c of categories" [value]="c.id">{{ c.categoryName }}</option>
-            </select>
-            <label for="pCat">Category</label>
-            <div class="invalid-feedback">Required.</div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="form-floating">
-            <input type="number" id="pPrice" class="form-control"
-              [class.is-invalid]="f('unitPrice')!.invalid && f('unitPrice')!.touched"
-              placeholder="Price" formControlName="unitPrice" step="0.01" />
-            <label for="pPrice">Unit Price ($)</label>
-            <div class="invalid-feedback">Must be > 0.</div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="form-floating">
-            <input type="number" id="pStock" class="form-control"
-              [class.is-invalid]="f('unitsInStock')!.invalid && f('unitsInStock')!.touched"
-              placeholder="Stock" formControlName="unitsInStock" />
-            <label for="pStock">Units in Stock</label>
-            <div class="invalid-feedback">Required.</div>
-          </div>
-        </div>
-        <div class="col-12">
-          <div class="form-floating">
-            <input type="url" id="pImg" class="form-control"
-              placeholder="Image URL" formControlName="imageUrl" />
-            <label for="pImg">Image URL (optional)</label>
-          </div>
-        </div>
-        <div class="col-12">
-          <div class="form-floating">
-            <textarea id="pDesc" class="form-control" placeholder="Description"
-              formControlName="description" style="height:90px;"></textarea>
-            <label for="pDesc">Description</label>
-          </div>
-        </div>
-        <div class="col-12">
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" id="pActive" formControlName="active" />
-            <label class="form-check-label" for="pActive">Active (visible in store)</label>
-          </div>
-        </div>
-      </div>
+    <div class="form-panel-actions">
+      <button type="button" class="btn btn-ghost" (click)="closeForm()">Cancel</button>
+      <button type="submit" class="btn btn-gradient flex-grow-1" [disabled]="saving">
+        <span *ngIf="saving" class="spinner-border spinner-border-sm"></span>
+        <i *ngIf="!saving" class="fas fa-floppy-disk"></i>
+        {{ isEditing ? 'Update' : 'Create' }} product
+      </button>
+    </div>
+  </form>
+</section>
 
-      <div class="d-flex gap-2 mt-4">
-        <button type="submit" class="btn btn-save" [disabled]="saving">
-          <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
-          {{ isEditing ? 'Update' : 'Create' }} Product
-        </button>
-        <button type="button" class="btn btn-cancel" (click)="closeForm()">Cancel</button>
-      </div>
-    </form>
+<!-- ── Table ────────────────────────────────────────────────────────────── -->
+<div *ngIf="loading" class="stack-sm">
+  <div class="skeleton" style="height: 64px; border-radius: var(--r-lg);" *ngFor="let s of [1,2,3,4,5]"></div>
+</div>
+
+<div *ngIf="!loading" class="data-table-card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><span class="visually-hidden">Image</span></th>
+          <th>Name</th>
+          <th class="d-none d-lg-table-cell">SKU</th>
+          <th>Price</th>
+          <th class="text-center">Stock</th>
+          <th class="d-none d-md-table-cell">Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of products">
+          <td style="width: 64px;">
+            <img *ngIf="p.imageUrl" [src]="p.imageUrl" [alt]="p.name" class="thumb" loading="lazy" />
+            <div *ngIf="!p.imageUrl" class="thumb thumb-empty"><i class="fas fa-image"></i></div>
+          </td>
+          <td>
+            <div class="prod-name truncate-2">{{ p.name }}</div>
+            <div class="mono d-lg-none">{{ p.sku }}</div>
+          </td>
+          <td class="d-none d-lg-table-cell mono">{{ p.sku }}</td>
+          <td class="fw-bold money">${{ p.unitPrice | number:'1.2-2' }}</td>
+          <td class="text-center" [class.low-stock]="p.unitsInStock < 5">{{ p.unitsInStock }}</td>
+          <td class="d-none d-md-table-cell">
+            <span class="status-pill" [class.active-pill]="p.active" [class.inactive-pill]="!p.active">
+              {{ p.active ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-icon btn-edit" (click)="openEditForm(p)"
+                      [attr.aria-label]="'Edit ' + p.name">
+                <i class="fas fa-pencil"></i>
+              </button>
+              <ng-container *ngIf="deleteConfirmId !== p.id">
+                <button class="btn-icon btn-delete" (click)="confirmDelete(p.id)"
+                        [attr.aria-label]="'Delete ' + p.name">
+                  <i class="fas fa-trash-can"></i>
+                </button>
+              </ng-container>
+              <ng-container *ngIf="deleteConfirmId === p.id">
+                <button class="btn-icon btn-confirm-del" (click)="doDelete(p.id)" aria-label="Confirm delete">
+                  <i class="fas fa-check"></i>
+                </button>
+                <button class="btn-icon" (click)="cancelDelete()" aria-label="Cancel delete">
+                  <i class="fas fa-xmark"></i>
+                </button>
+              </ng-container>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </div>
 
-<!-- Products table -->
-<div *ngIf="loading" class="text-center py-5">
-  <div class="spinner-border text-primary"></div>
-</div>
-
-<div *ngIf="!loading" class="admin-table-card">
-  <table class="admin-table">
-    <thead>
-      <tr>
-        <th>Image</th>
-        <th>Name</th>
-        <th>SKU</th>
-        <th>Price</th>
-        <th>Stock</th>
-        <th>Status</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let p of products">
-        <td>
-          <img *ngIf="p.imageUrl" [src]="p.imageUrl" alt="{{ p.name }}" class="prod-thumb" />
-          <div *ngIf="!p.imageUrl" class="prod-thumb-placeholder"><i class="fas fa-image"></i></div>
-        </td>
-        <td><div class="prod-name">{{ p.name }}</div></td>
-        <td class="text-muted small">{{ p.sku }}</td>
-        <td class="fw-bold">${{ p.unitPrice | number:'1.2-2' }}</td>
-        <td [class.low-stock]="p.unitsInStock < 5">{{ p.unitsInStock }}</td>
-        <td>
-          <span class="status-pill" [class.active-pill]="p.active" [class.inactive-pill]="!p.active">
-            {{ p.active ? 'Active' : 'Inactive' }}
-          </span>
-        </td>
-        <td>
-          <div class="action-btns">
-            <button class="btn-action btn-edit" (click)="openEditForm(p)" title="Edit">
-              <i class="fas fa-pencil-alt"></i>
-            </button>
-            <ng-container *ngIf="deleteConfirmId !== p.id">
-              <button class="btn-action btn-delete" (click)="confirmDelete(p.id)" title="Delete">
-                <i class="fas fa-trash"></i>
-              </button>
-            </ng-container>
-            <ng-container *ngIf="deleteConfirmId === p.id">
-              <button class="btn-action btn-confirm-del" (click)="doDelete(p.id)" title="Confirm">
-                <i class="fas fa-check"></i>
-              </button>
-              <button class="btn-action btn-cancel-del" (click)="cancelDelete()" title="Cancel">
-                <i class="fas fa-times"></i>
-              </button>
-            </ng-container>
-          </div>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<!-- Pagination -->
-<div class="pagination-bar mt-3">
+<nav class="pager" aria-label="Product pages">
   <button class="btn-page" (click)="prevPage()" [disabled]="currentPage === 0">
-    <i class="fas fa-arrow-left me-1"></i>Prev
+    <i class="fas fa-chevron-left"></i><span class="d-none d-sm-inline">Prev</span>
   </button>
-  <span class="page-indicator">Page {{ currentPage + 1 }} of {{ totalPages }} &bull; {{ totalElements }} products</span>
+  <span class="page-indicator">{{ currentPage + 1 }} / {{ totalPages }}</span>
   <button class="btn-page" (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">
-    Next <i class="fas fa-arrow-right ms-1"></i>
+    <span class="d-none d-sm-inline">Next</span><i class="fas fa-chevron-right"></i>
   </button>
-</div>
+</nav>

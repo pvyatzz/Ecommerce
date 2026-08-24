@@ -1,117 +1,174 @@
-<div class="oh-container">
+<div class="container-page oh-page">
 
-  <div class="oh-header mb-4">
-    <h4 class="oh-title"><i class="fas fa-history me-2"></i>My Orders</h4>
-    <span class="text-muted" *ngIf="!loading">{{ totalElements }} order{{ totalElements !== 1 ? 's' : '' }}</span>
-  </div>
+  <header class="oh-head">
+    <div>
+      <h1 class="page-title mb-1"><i class="fas fa-box-open me-2"></i>My orders</h1>
+      <p class="text-soft small mb-0" *ngIf="!loading">
+        {{ totalElements }} order{{ totalElements === 1 ? '' : 's' }}
+      </p>
+    </div>
+    <a routerLink="/products" class="btn btn-ghost btn-sm">
+      <i class="fas fa-store"></i><span class="d-none d-sm-inline">Keep shopping</span>
+    </a>
+  </header>
 
   <div *ngIf="confirmErrorMsg" class="alert alert-danger alert-dismissible" role="alert">
     {{ confirmErrorMsg }}
-    <button type="button" class="btn-close" (click)="confirmErrorMsg = null"></button>
+    <button type="button" class="btn-close" (click)="confirmErrorMsg = null" aria-label="Dismiss"></button>
   </div>
 
   <!-- Loading -->
-  <div *ngIf="loading" class="text-center py-5">
-    <div class="spinner-border text-primary"></div>
-    <p class="mt-2 text-muted">Loading your orders...</p>
+  <div *ngIf="loading" class="stack-sm">
+    <div class="skeleton" style="height: 68px; border-radius: var(--r-lg);" *ngFor="let s of [1,2,3]"></div>
   </div>
 
-  <!-- Empty state -->
+  <!-- Empty -->
   <div *ngIf="!loading && orders.length === 0" class="empty-state">
-    <i class="fas fa-box-open fa-3x mb-3 text-muted"></i>
-    <p class="mb-0">You haven't placed any orders yet.</p>
-    <a routerLink="/products" class="btn btn-primary mt-3 btn-sm">Start Shopping</a>
+    <div class="empty-state__icon"><i class="fas fa-receipt"></i></div>
+    <h5 class="mb-2">No orders yet</h5>
+    <p class="mb-3">When you place an order, it'll appear here with its tracking number.</p>
+    <a routerLink="/products" class="btn btn-brand btn-sm">Start shopping</a>
   </div>
 
-  <!-- Orders table -->
-  <div *ngIf="!loading && orders.length > 0">
-    <div class="oh-table-card">
-      <table class="oh-table">
-        <thead>
-          <tr>
-            <th>Tracking #</th>
-            <th>Date</th>
-            <th>Items</th>
-            <th>Total</th>
-            <th>Status</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <ng-container *ngFor="let order of orders">
-            <!-- Order row -->
-            <tr class="order-row" (click)="toggleExpand(order.id)"
-                [class.expanded]="expandedOrderId === order.id">
-              <td class="tracking">{{ order.orderTrackingNumber }}</td>
-              <td class="small">{{ order.dateCreated | date:'MMM d, y' }}</td>
-              <td class="text-center">{{ order.totalQuantity }}</td>
-              <td class="fw-bold">${{ order.totalPrice | number:'1.2-2' }}</td>
-              <td>
-                <span class="status-badge" [ngClass]="statusClass(order.status)">
-                  {{ order.status || 'Processing' }}
-                </span>
-                <button *ngIf="order.status === 'Shipped'"
-                        class="btn-action btn-receive d-block mt-1"
-                        [disabled]="confirmingOrderId === order.id"
-                        (click)="confirmDelivery($event, order)">
-                  <i class="fas fa-check-circle me-1"></i>
-                  {{ confirmingOrderId === order.id ? 'Confirming...' : 'Mark as Received' }}
-                </button>
-              </td>
-              <td class="text-center">
-                <i class="fas"
-                   [class.fa-chevron-down]="expandedOrderId !== order.id"
-                   [class.fa-chevron-up]="expandedOrderId === order.id"
-                   style="color:#aaa;"></i>
-              </td>
-            </tr>
+  <ng-container *ngIf="!loading && orders.length > 0">
 
-            <!-- Expanded items row -->
-            <tr *ngIf="expandedOrderId === order.id" class="items-row">
-              <td colspan="6">
-                <div class="items-container">
+    <!-- ── Mobile: one card per order ─────────────────────────────────── -->
+    <ul class="order-cards d-md-none">
+      <li class="order-card" *ngFor="let order of orders">
+        <button class="oc-summary" (click)="toggleExpand(order.id)"
+                [attr.aria-expanded]="expandedOrderId === order.id">
+          <div class="oc-top">
+            <span class="status-badge" [ngClass]="statusClass(order.status)">
+              {{ order.status || 'Processing' }}
+            </span>
+            <span class="oc-date">{{ order.dateCreated | date:'MMM d, y' }}</span>
+          </div>
+
+          <div class="oc-mid">
+            <div>
+              <div class="oc-label">Total</div>
+              <div class="oc-total money">${{ order.totalPrice | number:'1.2-2' }}</div>
+            </div>
+            <div>
+              <div class="oc-label">Items</div>
+              <div class="oc-items">{{ order.totalQuantity }}</div>
+            </div>
+            <i class="fas oc-chev"
+               [class.fa-chevron-down]="expandedOrderId !== order.id"
+               [class.fa-chevron-up]="expandedOrderId === order.id"></i>
+          </div>
+
+          <div class="oc-track mono truncate-1">{{ order.orderTrackingNumber }}</div>
+        </button>
+
+        <button *ngIf="order.status === 'Shipped'"
+                class="btn btn-success-solid btn-sm w-100 mt-2"
+                [disabled]="confirmingOrderId === order.id"
+                (click)="confirmDelivery($event, order)">
+          <i class="fas fa-circle-check"></i>
+          {{ confirmingOrderId === order.id ? 'Confirming…' : 'Mark as received' }}
+        </button>
+
+        <ul class="oc-items-list" *ngIf="expandedOrderId === order.id">
+          <li *ngFor="let item of order.orderItems">
+            <img *ngIf="item.imageUrl" [src]="item.imageUrl"
+                 [alt]="item.productName || 'Product'" class="thumb" loading="lazy" />
+            <div class="oc-item-info">
+              <div class="oc-item-name truncate-2">{{ item.productName || ('Product #' + item.productId) }}</div>
+              <div class="oc-item-meta">
+                {{ item.quantity }} × ${{ item.unitPrice | number:'1.2-2' }}
+              </div>
+            </div>
+            <div class="oc-item-sub money">${{ (item.unitPrice * item.quantity) | number:'1.2-2' }}</div>
+          </li>
+        </ul>
+      </li>
+    </ul>
+
+    <!-- ── Desktop: table ─────────────────────────────────────────────── -->
+    <div class="data-table-card d-none d-md-block">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tracking #</th>
+              <th>Date</th>
+              <th class="text-center">Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th><span class="visually-hidden">Expand</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let order of orders">
+              <tr class="row-clickable" (click)="toggleExpand(order.id)"
+                  [class.expanded]="expandedOrderId === order.id">
+                <td class="mono">{{ order.orderTrackingNumber }}</td>
+                <td>{{ order.dateCreated | date:'MMM d, y' }}</td>
+                <td class="text-center">{{ order.totalQuantity }}</td>
+                <td class="fw-bold money">${{ order.totalPrice | number:'1.2-2' }}</td>
+                <td>
+                  <span class="status-badge" [ngClass]="statusClass(order.status)">
+                    {{ order.status || 'Processing' }}
+                  </span>
+                  <div class="mt-2" *ngIf="order.status === 'Shipped'">
+                    <button class="btn btn-success-solid btn-sm"
+                            [disabled]="confirmingOrderId === order.id"
+                            (click)="confirmDelivery($event, order)">
+                      <i class="fas fa-circle-check"></i>
+                      {{ confirmingOrderId === order.id ? 'Confirming…' : 'Mark as received' }}
+                    </button>
+                  </div>
+                </td>
+                <td class="text-center">
+                  <i class="fas oc-chev"
+                     [class.fa-chevron-down]="expandedOrderId !== order.id"
+                     [class.fa-chevron-up]="expandedOrderId === order.id"></i>
+                </td>
+              </tr>
+
+              <tr *ngIf="expandedOrderId === order.id" class="items-row">
+                <td colspan="6">
                   <table class="items-table">
                     <thead>
                       <tr>
-                        <th>Image</th>
+                        <th></th>
                         <th>Product</th>
-                        <th>Unit Price</th>
+                        <th>Unit price</th>
                         <th>Qty</th>
                         <th>Subtotal</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr *ngFor="let item of order.orderItems">
-                        <td>
+                        <td style="width: 64px;">
                           <img *ngIf="item.imageUrl" [src]="item.imageUrl"
-                               [alt]="item.productName || 'Product'" class="item-img" />
-                          <span *ngIf="!item.imageUrl" class="text-muted small">No image</span>
+                               [alt]="item.productName || 'Product'" class="thumb" loading="lazy" />
                         </td>
                         <td>{{ item.productName || ('Product #' + item.productId) }}</td>
-                        <td>${{ item.unitPrice | number:'1.2-2' }}</td>
+                        <td class="money">${{ item.unitPrice | number:'1.2-2' }}</td>
                         <td>{{ item.quantity }}</td>
-                        <td>${{ (item.unitPrice * item.quantity) | number:'1.2-2' }}</td>
+                        <td class="fw-semibold money">${{ (item.unitPrice * item.quantity) | number:'1.2-2' }}</td>
                       </tr>
                     </tbody>
                   </table>
-                </div>
-              </td>
-            </tr>
-          </ng-container>
-        </tbody>
-      </table>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <!-- Pagination -->
-    <div class="pagination-bar mt-3">
+    <nav class="pager" aria-label="Order pages">
       <button class="btn-page" (click)="prevPage()" [disabled]="currentPage === 0">
-        <i class="fas fa-arrow-left me-1"></i>Prev
+        <i class="fas fa-chevron-left"></i><span class="d-none d-sm-inline">Prev</span>
       </button>
-      <span class="page-indicator">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+      <span class="page-indicator">{{ currentPage + 1 }} / {{ totalPages }}</span>
       <button class="btn-page" (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">
-        Next <i class="fas fa-arrow-right ms-1"></i>
+        <span class="d-none d-sm-inline">Next</span><i class="fas fa-chevron-right"></i>
       </button>
-    </div>
-  </div>
-
+    </nav>
+  </ng-container>
 </div>

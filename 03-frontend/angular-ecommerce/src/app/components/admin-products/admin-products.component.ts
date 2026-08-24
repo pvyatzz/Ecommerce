@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AdminService } from '../../services/admin.service';
 import { ProductService } from '../../services/product.service';
@@ -10,7 +10,7 @@ import { ProductCategory } from '../../models/product-category';
   templateUrl: './admin-products.component.html',
   styleUrls: ['./admin-products.component.css']
 })
-export class AdminProductsComponent implements OnInit {
+export class AdminProductsComponent implements OnInit, OnDestroy {
 
   products: Product[] = [];
   categories: ProductCategory[] = [];
@@ -68,11 +68,26 @@ export class AdminProductsComponent implements OnInit {
     });
   }
 
+  ngOnDestroy(): void {
+    document.body.classList.remove('no-scroll');
+  }
+
+  /** Escape closes the edit panel — it covers the whole screen on mobile. */
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.showForm) { this.closeForm(); }
+  }
+
+  private setPanel(open: boolean): void {
+    this.showForm = open;
+    document.body.classList.toggle('no-scroll', open);
+  }
+
   openAddForm(): void {
     this.isEditing = false;
     this.editingId = null;
     this.productForm.reset({ active: true, unitPrice: 0, unitsInStock: 0 });
-    this.showForm = true;
+    this.setPanel(true);
     this.successMsg = '';
     this.errorMsg = '';
   }
@@ -90,13 +105,13 @@ export class AdminProductsComponent implements OnInit {
       active: product.active,
       categoryId: ''
     });
-    this.showForm = true;
+    this.setPanel(true);
     this.successMsg = '';
     this.errorMsg = '';
   }
 
   closeForm(): void {
-    this.showForm = false;
+    this.setPanel(false);
   }
 
   save(): void {
@@ -124,9 +139,9 @@ export class AdminProductsComponent implements OnInit {
     req.subscribe({
       next: () => {
         this.saving = false;
-        this.successMsg = this.isEditing ? 'Product updated!' : 'Product created!';
+        this.successMsg = this.isEditing ? 'Product updated.' : 'Product created.';
         this.loadProducts();
-        setTimeout(() => { this.successMsg = ''; this.showForm = false; }, 1500);
+        setTimeout(() => { this.successMsg = ''; this.setPanel(false); }, 1500);
       },
       error: () => {
         this.saving = false;

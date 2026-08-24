@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CartService } from '../../services/cart.service';
@@ -198,5 +198,16 @@ export class CheckoutComponent implements OnInit {
   maskCard(): string {
     const n = this.paymentForm.get('cardNumber')?.value ?? '';
     return n.length === 16 ? '**** **** **** ' + n.slice(-4) : n;
+  }
+
+  /**
+   * Card number for the preview panel: digits typed so far, the rest filled
+   * with bullets, grouped in fours. Escaped as • rather than a literal
+   * bullet so the glyph can't be mangled by a file-encoding round-trip.
+   */
+  get cardDisplay(): string {
+    const typed: string = this.paymentForm?.get('cardNumber')?.value ?? '';
+    const padded = (typed + '\u2022'.repeat(16)).slice(0, 16);
+    return padded.replace(/(.{4})/g, '$1 ').trim();
   }
 }

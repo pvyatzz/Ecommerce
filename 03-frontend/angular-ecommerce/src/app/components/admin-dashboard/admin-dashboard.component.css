@@ -1,130 +1,171 @@
-/* ---- Shell layout ---- */
 .admin-shell {
   display: flex;
-  min-height: 100vh;
-  background: #f0f2f8;
+  background: var(--surface-2);
+  min-height: calc(100dvh - var(--nav-h));
 }
+.admin-main { flex: 1 1 auto; min-width: 0; }
+.min-w-0 { min-width: 0; }
 
 /* ---- Sidebar ---- */
+/* Sits below the app navbar rather than under it (the old `top: 0` put the
+   sidebar header behind the fixed navbar). */
 .admin-sidebar {
-  width: 240px;
-  min-width: 240px;
-  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
-  color: #fff;
+  position: fixed;
+  top: var(--nav-h);
+  left: 0;
+  width: 258px;
+  height: calc(100dvh - var(--nav-h));
+  z-index: 1035;
   display: flex;
   flex-direction: column;
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 100vh;
-  z-index: 100;
-  padding: 0;
+  background: linear-gradient(180deg, var(--brand-900) 0%, var(--brand-700) 70%, #17335c 100%);
+  color: #fff;
+  box-shadow: var(--shadow-lg);
+  /* Off-canvas by default — revealed by .open below lg, always shown at lg+ */
+  transform: translateX(-100%);
+  transition: transform var(--t-slow);
 }
+.admin-sidebar.open { transform: none; }
+
+.admin-backdrop {
+  position: fixed;
+  inset: var(--nav-h) 0 0;
+  z-index: 1030;
+  background: rgba(13, 13, 32, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--t-med), visibility var(--t-med);
+}
+.admin-backdrop.show { opacity: 1; visibility: visible; }
 
 .sidebar-header {
-  padding: 1.5rem 1.25rem;
-  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1.1rem 1.15rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
   font-weight: 700;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sidebar-close {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
 }
 
 .sidebar-user {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 1rem 1.25rem;
-  background: rgba(255,255,255,0.05);
-  margin: 0.75rem 0.75rem 0;
-  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin: 0.75rem;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: var(--r-md);
 }
-
 .user-avatar {
   width: 38px;
   height: 38px;
-  background: rgba(233,69,96,0.25);
+  flex: 0 0 38px;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  color: #e94560;
+  display: grid;
+  place-items: center;
+  background: rgba(233, 69, 96, 0.24);
+  color: var(--accent-400);
 }
-
-.user-name {
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
+.user-name { font-weight: 600; font-size: 0.9rem; }
 .user-role {
-  font-size: 0.72rem;
-  color: #e94560;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  color: var(--accent-400);
 }
 
-.sidebar-nav {
-  flex: 1;
-  padding: 1rem 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+.sidebar-nav { flex: 1; padding: 0.5rem 0.75rem; display: grid; gap: 4px; align-content: start; }
 
 .nav-item {
   display: flex;
   align-items: center;
-  padding: 0.65rem 1rem;
-  border-radius: 8px;
-  color: rgba(255,255,255,0.75);
-  text-decoration: none;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.55rem 0.9rem;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.74);
   font-size: 0.9rem;
   font-weight: 500;
-  transition: all 0.2s;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast);
 }
-
-.nav-item:hover {
-  background: rgba(255,255,255,0.08);
-  color: #fff;
-}
-
-.nav-item.active {
-  background: #e94560;
-  color: #fff;
-}
+.nav-item i { width: 18px; text-align: center; }
+.nav-item:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+.nav-item.active { background: var(--accent-500); color: #fff; font-weight: 600; }
 
 .sidebar-footer {
-  padding: 1rem 0.75rem;
-  border-top: 1px solid rgba(255,255,255,0.08);
-  display: flex;
-  flex-direction: column;
+  padding: 0.75rem;
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: grid;
   gap: 4px;
 }
+.btn-logout:hover { background: rgba(233, 69, 96, 0.2); color: var(--accent-400); }
 
-.btn-logout {
+/* ---- Mobile topbar ---- */
+.admin-topbar {
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 1020;
   display: flex;
   align-items: center;
-  width: 100%;
-  padding: 0.65rem 1rem;
-  border-radius: 8px;
-  background: transparent;
-  border: none;
-  color: rgba(255,255,255,0.6);
-  font-size: 0.9rem;
-  font-weight: 500;
+  gap: 0.75rem;
+  padding: 0.6rem clamp(0.85rem, 0.5rem + 2vw, 1.5rem);
+  background: rgba(247, 248, 252, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+}
+.topbar-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink);
+  margin-left: auto;
 }
 
-.btn-logout:hover {
-  background: rgba(233,69,96,0.2);
-  color: #e94560;
-}
+/* ---- Content ---- */
+.admin-content { padding: clamp(1rem, 0.5rem + 2vw, 2rem); }
 
-/* ---- Main content ---- */
-.admin-main {
-  flex: 1;
-  margin-left: 240px;
-  padding: 2rem;
-  min-height: 100vh;
+/* ---- Desktop: the drawer becomes a permanent, in-flow column ----
+   Sticky rather than fixed so the page footer still spans the full width
+   underneath instead of being half-covered by the sidebar. */
+@media (min-width: 992px) {
+  .admin-sidebar {
+    position: sticky;
+    top: var(--nav-h);
+    flex: 0 0 258px;
+    align-self: flex-start;
+    transform: none;
+    box-shadow: var(--shadow-sm);
+  }
 }

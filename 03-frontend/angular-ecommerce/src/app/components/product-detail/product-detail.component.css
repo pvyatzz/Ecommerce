@@ -1,70 +1,91 @@
-.detail-img-wrapper {
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+.detail-page { padding-block: clamp(1.5rem, 1rem + 2vw, 3rem); }
+
+/* Clearance for the sticky mobile buy bar */
+@media (max-width: 991.98px) {
+  .detail-page { padding-bottom: 6.5rem; }
 }
 
-.detail-img {
+/* ---- Media ---- */
+.detail-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(160deg, var(--surface), var(--surface-3));
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.detail-media img {
   width: 100%;
-  object-fit: cover;
+  height: 100%;
+  object-fit: contain;
+  padding: clamp(1rem, 0.5rem + 3vw, 2.5rem);
 }
 
-.product-detail-name {
-  font-size: 2rem;
+@media (min-width: 992px) {
+  .detail-media { position: sticky; top: calc(var(--nav-h) + 1.5rem); }
+}
+
+/* ---- Breadcrumb ---- */
+.crumbs {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--ink-3);
+  min-width: 0;
+}
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 0.5rem;
+  color: var(--ink-4);
+}
+.crumbs li { display: flex; min-width: 0; }
+.crumbs a { color: var(--ink-3); font-weight: 500; }
+.crumbs a:hover { color: var(--accent-500); }
+
+/* ---- Info ---- */
+.detail-name {
+  font-size: clamp(1.5rem, 1.2rem + 1.8vw, 2.35rem);
   font-weight: 800;
-  color: var(--primary-color);
-  margin-bottom: 0.25rem;
+  margin: 0 0 0.6rem;
 }
 
-.price-tag {
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--accent-color);
+.detail-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.detail-meta .dot { color: var(--ink-4); }
+
+.detail-price {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.4rem + 1.8vw, 2.5rem);
+  font-weight: 800;
+  color: var(--accent-500);
+  line-height: 1.1;
+  margin-bottom: 1rem;
 }
 
-.description {
-  color: #555;
-  line-height: 1.7;
+.detail-desc {
+  color: var(--ink-2);
+  line-height: 1.75;
+  max-width: 62ch;
+  margin-bottom: 1.5rem;
 }
 
-.qty-control {
-  border: 2px solid var(--primary-color);
-  border-radius: 30px;
-  overflow: hidden;
+/* ---- Buy row ---- */
+.buy-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
 }
-
-.btn-qty {
-  background: transparent;
-  border: none;
-  padding: 0.4rem 1rem;
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--primary-color);
-}
-
-.btn-qty:hover {
-  background: var(--primary-color);
-  color: #fff;
-}
-
-.qty-value {
-  padding: 0 1rem;
-  font-weight: 700;
-  min-width: 40px;
-  text-align: center;
-}
-
-.btn-primary-custom {
-  background: var(--primary-color);
-  color: #fff;
-  border: none;
-  border-radius: 30px;
-  padding: 0.6rem 1.5rem;
-  font-weight: 600;
-  transition: background 0.2s;
-}
-
-.btn-primary-custom:hover {
-  background: var(--accent-color);
-  color: #fff;
-}
+.buy-btn { flex: 1 1 260px; }

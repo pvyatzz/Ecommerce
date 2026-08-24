@@ -2,12 +2,29 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>ShopEasy</title>
+  <title>ShopEasy — Everyday essentials, beautifully priced</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- viewport-fit=cover lets us pad around iPhone notches / home indicators -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="ShopEasy — books, mugs, mousepads and more. Free shipping on every order.">
+  <meta name="theme-color" content="#12122b">
+  <meta name="color-scheme" content="light">
+
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <!-- Shown only until Angular boots -->
+    <div class="boot-splash">
+      <div class="boot-splash__mark">ShopEasy</div>
+      <div class="boot-splash__bar"><span></span></div>
+    </div>
+  </app-root>
 </body>
 </html>
